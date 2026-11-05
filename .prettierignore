@@ -1,0 +1,21 @@
+# Generated or installed
+node_modules/
+dist/
+coverage/
+server/src/generated/
+package-lock.json
+# Applied migrations must never change
+server/prisma/migrations/
+# Local machine data and brand originals
+.local/
+.claude/
+Cover-img/
+MY Bran/
+server/uploads/
+server/.test-uploads/
+backups/
+# VS Code files use JSON with comments and are copied by a helper script
+.vscode/
+scripts/vscode/
+# Written documents keep their authors' formatting
+*.md

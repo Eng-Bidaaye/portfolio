@@ -1,0 +1,5 @@
+{
+  "files.exclude": { "**/node_modules": true, ".local": true, "server/src/generated": true },
+  "search.exclude": { "**/node_modules": true, ".local": true, "**/dist": true, "server/src/generated": true },
+  "typescript.tsdk": "node_modules/typescript/lib"
+}

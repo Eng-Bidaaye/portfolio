@@ -1,0 +1,65 @@
+{
+  // BIDAAYE - run the project from VS Code.
+  // Ctrl+Shift+B  = start everything (database + API + website)
+  // Terminal > Run Task... = pick a single task
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "BIDAAYE: Start all",
+      "dependsOn": ["BIDAAYE: Database", "BIDAAYE: API server", "BIDAAYE: Website"],
+      "dependsOrder": "parallel",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "BIDAAYE: Database",
+      "type": "shell",
+      "options": { "shell": { "executable": "cmd.exe", "args": ["/d", "/c"] } },
+      "command": "netstat -an | find \":5544 \" | find \"LISTENING\" >nul && echo Database already running on port 5544 || \".local\\pgsql\\bin\\postgres.exe\" -D \".local\\pgdata\" -p 5544 -c listen_addresses=localhost",
+      "isBackground": true,
+      "presentation": { "group": "bidaaye", "panel": "dedicated", "reveal": "silent" },
+      "problemMatcher": {
+        "owner": "bidaaye-db",
+        "pattern": { "regexp": "^__never__$" },
+        "background": { "activesBegin": ".", "beginsPattern": ".", "endsPattern": "(ready to accept connections|already running)" }
+      }
+    },
+    {
+      "label": "BIDAAYE: API server",
+      "type": "shell",
+      "command": "npm run dev:server",
+      "isBackground": true,
+      "presentation": { "group": "bidaaye", "panel": "dedicated", "reveal": "always" },
+      "problemMatcher": {
+        "owner": "bidaaye-api",
+        "pattern": { "regexp": "^__never__$" },
+        "background": { "activesBegin": ".", "beginsPattern": ".", "endsPattern": "listening on" }
+      }
+    },
+    {
+      "label": "BIDAAYE: Website",
+      "type": "shell",
+      "command": "npm run dev:client",
+      "isBackground": true,
+      "presentation": { "group": "bidaaye", "panel": "dedicated", "reveal": "always" },
+      "problemMatcher": {
+        "owner": "bidaaye-web",
+        "pattern": { "regexp": "^__never__$" },
+        "background": { "activesBegin": ".", "beginsPattern": ".", "endsPattern": "Local:" }
+      }
+    },
+    {
+      "label": "BIDAAYE: Run tests",
+      "type": "shell",
+      "command": "npm test",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "BIDAAYE: Setup / repair",
+      "type": "shell",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/setup.ps1",
+      "problemMatcher": []
+    }
+  ]
+}

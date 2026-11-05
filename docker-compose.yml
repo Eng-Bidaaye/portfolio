@@ -1,0 +1,57 @@
+# BIDAAYE production stack: PostgreSQL + app + Nginx (TLS termination).
+# 1) cp .env.example .env  and fill in real secrets
+# 2) put TLS certs in deploy/certs (see docs/DEPLOYMENT.md)
+# 3) docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bidaaye}
+      POSTGRES_USER: ${POSTGRES_USER:-bidaaye}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bidaaye} -d ${POSTGRES_DB:-bidaaye}"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks: [internal]
+
+  app:
+    build: .
+    image: bidaaye/portfolio:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-bidaaye}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-bidaaye}?schema=public
+      NODE_ENV: production
+      TRUST_PROXY: "1"
+    volumes:
+      - uploads:/app/server/uploads
+    networks: [internal]
+    # not published to the host — only Nginx can reach it
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx/bidaaye.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/nginx/cloudflare-realip.conf:/etc/nginx/cloudflare-realip.conf:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
+    networks: [internal]
+
+volumes:
+  pgdata:
+  uploads:
+
+networks:
+  internal:
