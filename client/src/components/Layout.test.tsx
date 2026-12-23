@@ -1,13 +1,15 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Link, MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Header } from "./Layout";
 
-function renderHeader() {
+function renderHeader(items?: { label: string; href: string }[]) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  if (items) client.setQueryData(["site"], { nav: { header: items } });
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider client={client}>
       <MemoryRouter>
         <Header />
         <Link to="/somewhere-else">elsewhere</Link>
@@ -15,6 +17,29 @@ function renderHeader() {
     </QueryClientProvider>,
   );
 }
+
+it("puts primary links first and groups secondary links under More", () => {
+  try {
+    renderHeader([
+      { label: "Experience", href: "/experience" },
+      { label: "Contact", href: "/contact" },
+      { label: "Projects", href: "/projects" },
+      { label: "About", href: "/about" },
+    ]);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    const details = within(nav).getByText("More").closest("details")!;
+    const primary = Array.from(nav.children).filter((child) => child.tagName === "A");
+    expect(primary.map((link) => link.textContent)).toEqual(["About", "Projects", "Contact"]);
+    expect(within(details).getByText("Experience")).toBeTruthy();
+    details.open = true;
+    const summary = within(details).getByText("More");
+    fireEvent.keyDown(summary, { key: "Escape" });
+    expect(details.open).toBe(false);
+    expect(document.activeElement).toBe(summary);
+  } finally {
+    cleanup();
+  }
+});
 
 describe("mobile menu", () => {
   beforeEach(() => {

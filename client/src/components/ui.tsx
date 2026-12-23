@@ -164,9 +164,10 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 
 export function PageHeader({ title, intro, children }: { title: string; intro?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="border-b border-line bg-surface">
+    <header className="portfolio-page-header border-b border-line bg-surface">
       <div className="wrap py-12 md:py-16">
-        <h1 className="display text-3xl md:text-5xl">{title}</h1>
+        <div aria-hidden="true" className="mb-5 h-1 w-10 rounded-full bg-accent" />
+        <h1 className="display text-3xl [overflow-wrap:anywhere] md:text-5xl">{title}</h1>
         {intro && <p className="mt-4 max-w-2xl text-lg text-muted">{intro}</p>}
         {children}
       </div>

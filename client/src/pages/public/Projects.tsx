@@ -2,7 +2,6 @@ import { CalendarDays, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ProjectCard, RepoLinks } from "../../components/cards";
-import { PixelCover } from "../../components/HeroVisual";
 import { Empty, ErrorState, PageHeader, Spinner } from "../../components/ui";
 import { ApiError } from "../../lib/api";
 import { fmtMonth, STATUS_LABEL } from "../../lib/format";
@@ -104,6 +103,7 @@ export function ProjectsPage() {
         </div>
 
         <div className="mt-8" aria-live="polite">
+          <h2 className="sr-only">Project list</h2>
           {q.isLoading && <Spinner />}
           {q.isError && <ErrorState onRetry={() => q.refetch()} />}
           {q.data && !q.data.items.length && (
@@ -150,7 +150,7 @@ export function ProjectDetailPage() {
 
   const block = (title: string, body?: string | null) =>
     body ? (
-      <section className="mt-10">
+      <section className="mt-10 first:mt-0">
         <h2 className="text-xl font-bold">{title}</h2>
         <p className="mt-3 max-w-3xl whitespace-pre-line text-[1.05rem] leading-relaxed">{body}</p>
       </section>
@@ -185,13 +185,11 @@ export function ProjectDetailPage() {
 
       <div className="wrap grid gap-12 py-10 lg:grid-cols-[2fr_1fr]">
         <div>
-          <div className={`${p.coverImage ? "aspect-[16/9]" : "aspect-[16/5]"} overflow-hidden rounded-2xl border border-line`}>
-            {p.coverImage ? (
+          {p.coverImage && (
+            <div className="mb-10 aspect-[16/9] overflow-hidden rounded-2xl border border-line">
               <img src={p.coverImage} alt={`${p.title} cover`} className="h-full w-full object-cover" />
-            ) : (
-              <PixelCover seed={p.slug} />
-            )}
-          </div>
+            </div>
+          )}
           {block("The problem", p.problem)}
           {block("The solution", p.solution)}
           {block("My contribution", p.contribution)}
@@ -224,7 +222,7 @@ export function ProjectDetailPage() {
             </section>
           )}
         </div>
-        <aside className="space-y-8 lg:sticky lg:top-24 lg:self-start">
+        <div className="space-y-8 lg:sticky lg:top-24 lg:self-start">
           {p.technologies.length > 0 && (
             <div>
               <h2 className="text-lg font-bold">Technologies</h2>
@@ -258,12 +256,12 @@ export function ProjectDetailPage() {
               Discuss a project
             </Link>
           </div>
-        </aside>
+        </div>
       </div>
 
       {q.data!.related.length > 0 && (
-        <section className="wrap border-t border-line py-12">
-          <h2 className="mb-6 text-2xl font-extrabold">Related projects</h2>
+        <section className="wrap pb-12">
+          <h2 className="mb-6 border-t border-line pt-12 text-2xl font-extrabold">Related projects</h2>
           <div className="grid gap-6 md:grid-cols-3">
             {q.data!.related.map((r) => (
               <ProjectCard key={r.id} p={r} />

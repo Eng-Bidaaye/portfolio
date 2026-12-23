@@ -143,6 +143,7 @@ export function ExperiencePage() {
       <PageHeader title="Professional experience" intro="Roles, responsibilities and the work behind them." />
       <div className="wrap py-12">
         <Status q={q} />
+        <h2 className="sr-only">Roles</h2>
         {q.data && (q.data.length ? <Timeline items={q.data} /> : <Empty title="Experience will appear here soon." />)}
       </div>
     </>

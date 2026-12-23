@@ -28,11 +28,12 @@ export function RotatingTitle({ titles }: { titles: { text: string; emphasis: bo
     <div className="relative">
       <span className="sr-only">{titles.map((t) => t.text).join(", ")}</span>
       <div aria-hidden="true" className="grid">
-        {titles.map((t) => (
-          <span key={t.text} className={`invisible col-start-1 row-start-1 display leading-[1.08] ${t.emphasis ? EMPH : REG}`}>
-            {t.text}
-          </span>
-        ))}
+        {!reduced &&
+          titles.map((t) => (
+            <span key={t.text} className={`invisible col-start-1 row-start-1 display leading-[1.08] ${t.emphasis ? EMPH : REG}`}>
+              {t.text}
+            </span>
+          ))}
         <span className="col-start-1 row-start-1 flex items-start overflow-hidden pb-1">
           <AnimatePresence mode="wait" initial={false}>
             <motion.span

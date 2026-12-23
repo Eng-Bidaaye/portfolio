@@ -1,94 +1,9 @@
-import { Download, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Download, Lock, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
-import { CertificateCard, EventCard, PostCard, ProjectCard, ServiceCard, Timeline } from "../../components/cards";
-import { HeroVisual } from "../../components/HeroVisual";
-import { RotatingTitle } from "../../components/RotatingTitle";
-import { ErrorState, Icon, SectionTitle, SmartLink, Spinner } from "../../components/ui";
-import { fmtRange } from "../../lib/format";
+import { Logo } from "../../components/Logo";
+import { Icon, SmartLink } from "../../components/ui";
 import { usePageMeta, usePublic, useSite } from "../../lib/site";
-import type { HomeData, Pillar, SectionKey } from "../../lib/types";
-
-const DEFAULT_SECTIONS: SectionKey[] = [
-  "pillars",
-  "about",
-  "projects",
-  "experience",
-  "skills",
-  "education",
-  "certificates",
-  "events",
-  "blog",
-  "services",
-  "testimonials",
-  "cta",
-];
-
-function Hero() {
-  const { data: site } = useSite();
-  const p = site?.profile;
-  const h = site?.homepage;
-  const titles = h?.rotatingTitles?.length ? h.rotatingTitles : [{ text: "AI Engineer", emphasis: true }];
-  const avail = site?.availability;
-  return (
-    <section className="relative overflow-hidden border-b border-line">
-      <div className="wrap grid items-center gap-10 py-12 md:py-20 lg:grid-cols-[1.1fr_1fr] lg:gap-6">
-        <div className="relative z-10">
-          <p className="text-lg font-medium text-muted">{h?.greeting ?? `Hi, I'm ${p?.fullName ?? "Aweis Ahmed Sabrie"}.`}</p>
-          <h1 className="sr-only">
-            {p?.fullName} — {p?.headline}
-          </h1>
-          <div className="mt-3">
-            <RotatingTitle titles={titles} />
-          </div>
-          {p?.headline && (
-            <p className="mt-6 max-w-xl border-l-4 border-accent pl-4 font-display text-base font-semibold [font-stretch:105%] md:text-lg">
-              {p.headline}
-            </p>
-          )}
-          {h?.description && <p className="mt-5 max-w-xl text-lg text-muted">{h.description}</p>}
-          <div className="mt-8 flex flex-wrap gap-3">
-            <SmartLink href={h?.primaryCta.href ?? "/projects"} className="btn btn-primary">
-              {h?.primaryCta.label ?? "Explore My Work"}
-            </SmartLink>
-            <SmartLink href={h?.secondaryCta.href ?? "/contact"} className="btn btn-outline">
-              {h?.secondaryCta.label ?? "Let's Connect"}
-            </SmartLink>
-            {h?.showCvButton !== false && site?.cv && (
-              <a href="/api/public/cv" className="btn btn-ghost">
-                <Download className="size-4" aria-hidden="true" /> Download My CV
-              </a>
-            )}
-          </div>
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
-            {p?.location && (
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="size-4" aria-hidden="true" />
-                {p.location}
-              </span>
-            )}
-            {avail && avail.status !== "unavailable" && (
-              <Link to="/hire" className="inline-flex items-center gap-2 hover:text-ink">
-                <span className={`size-2.5 rounded-[3px] ${avail.status === "available" ? "bg-ok" : "bg-warn"}`} aria-hidden="true" />
-                {avail.status === "available" ? "Available for opportunities" : "Limited availability"}
-              </Link>
-            )}
-          </div>
-        </div>
-
-        <div className="relative mx-auto aspect-square w-full max-w-[22rem] sm:max-w-[26rem] lg:max-w-[30rem]">
-          <HeroVisual variant={h?.heroVisual ?? "neural"} className="absolute inset-0 h-full w-full" />
-          {p?.photoUrl && (
-            <div className="absolute inset-[16%] overflow-hidden rounded-[22%] border-4 border-bg shadow-[0_20px_60px_-20px_rgba(16,42,67,0.45)]">
-              <img src={p.photoUrl} alt={p.fullName} className="h-full w-full object-cover" fetchPriority="high" />
-            </div>
-          )}
-          <span className="absolute bottom-[12%] right-[10%] size-5 rounded-[4px] bg-accent" aria-hidden="true" />
-          <span className="absolute bottom-[8%] right-[17%] size-3 rounded-[3px] bg-accent/80" aria-hidden="true" />
-        </div>
-      </div>
-    </section>
-  );
-}
+import type { HomeData, Pillar } from "../../lib/types";
 
 export function Pillars({ items }: { items: Pillar[] }) {
   const sorted = [...items].sort((a, b) => Number(b.primary) - Number(a.primary));
@@ -124,265 +39,161 @@ export function Pillars({ items }: { items: Pillar[] }) {
   );
 }
 
+const HEADLINE = "AI Engineer | Digital Health & Health Information Systems | Data & Automation";
+
+function ProfileMotion({ photoUrl, name }: { photoUrl?: string | null; name: string }) {
+  return (
+    <div className="mx-auto grid w-full max-w-[22rem] justify-items-center gap-5">
+      {photoUrl && (
+        <div className="relative isolate grid aspect-square w-full max-w-[19rem] place-items-center">
+          <svg aria-hidden="true" viewBox="0 0 320 320" className="absolute inset-0 h-full w-full overflow-visible" fill="none">
+            <circle cx="160" cy="160" r="153" stroke="#62b7e5" strokeOpacity=".26" strokeDasharray="2 9" />
+            <circle cx="160" cy="160" r="142" stroke="#0072B0" strokeWidth="2" pathLength="1" className="profile-orbit" />
+            <circle cx="160" cy="160" r="142" stroke="#62b7e5" strokeWidth="2" className="profile-orbit-pulse" />
+            <circle cx="160" cy="160" r="142" stroke="#62b7e5" strokeWidth="3" pathLength="1" className="profile-orbit-highlight" />
+            <g className="profile-orbit-nodes">
+              <circle cx="279" cy="82" r="5" fill="var(--accent)" />
+              <circle cx="31" cy="219" r="4" fill="#62b7e5" />
+              <circle cx="210" cy="294" r="3" fill="#62b7e5" />
+            </g>
+            <g className="profile-orbit-runner">
+              <g stroke="#62b7e5" strokeWidth="1.4" strokeLinecap="round">
+                <path d="M-42 1h25M-53 8h29M-37 15h17" />
+              </g>
+              <circle cx="-41" cy="1" r="2.7" fill="var(--accent)" />
+              <circle cx="-49" cy="8" r="2" fill="#62b7e5" />
+              <circle cx="-28" cy="15" r="2.1" fill="#62b7e5" />
+              <g strokeLinecap="round" strokeLinejoin="round">
+                <path className="profile-runner-limb" d="m0 5-9 12-10-2" stroke="#62b7e5" strokeWidth="3.5" />
+                <path className="profile-runner-limb" d="m6-13-9 7-11-4" stroke="#62b7e5" strokeWidth="3" />
+                <path d="m0 5 6-18" stroke="white" strokeWidth="5" />
+                <path className="profile-runner-limb profile-runner-limb-front" d="m0 5 12 9-3 13" stroke="white" strokeWidth="3.5" />
+                <path className="profile-runner-limb profile-runner-limb-front" d="m6-13 7 8 10-4" stroke="white" strokeWidth="3" />
+              </g>
+              <circle cx="11" cy="-21" r="4.5" fill="white" />
+            </g>
+          </svg>
+          <div aria-hidden="true" className="profile-orbit-wordmark absolute inset-x-0 bottom-[12%] z-0 flex justify-center">
+            <Logo className="w-full text-white opacity-20" />
+          </div>
+          <div className="profile-orbit-photo relative z-10 aspect-square w-[81%] overflow-hidden rounded-full border border-white/20">
+            <img src={photoUrl} alt={name} fetchPriority="high" width={400} height={400} className="h-full w-full object-cover" />
+          </div>
+        </div>
+      )}
+      {!photoUrl && <Logo className="h-8 max-w-full text-white" />}
+    </div>
+  );
+}
+
 export default function Home() {
   usePageMeta(null);
-  const { data: site } = useSite();
-  const home = usePublic<HomeData>(["home"], "/home");
-  const h = site?.homepage;
-  const sections = h?.sections?.length
-    ? h.sections.filter((s) => s.enabled)
-    : DEFAULT_SECTIONS.map((key) => ({ key, enabled: true, title: null }));
-  const d = home.data;
-
-  const render = (key: SectionKey, title?: string | null) => {
-    switch (key) {
-      case "pillars":
-        return site?.pillars?.items?.length ? (
-          <section key={key} className="wrap py-16 md:py-20" aria-labelledby="s-pillars">
-            <h2 id="s-pillars" className="mb-8 text-2xl font-extrabold md:text-3xl">
-              {title ?? "Three connected pillars"}
-            </h2>
-            <Pillars items={site.pillars.items} />
-          </section>
-        ) : null;
-      case "about":
-        return site?.profile?.shortBio ? (
-          <section key={key} className="bg-surface py-16 md:py-20">
-            <div className="wrap grid gap-8 md:grid-cols-[1fr_2fr]">
-              <h2 className="text-2xl font-extrabold md:text-3xl">{title ?? "About me"}</h2>
-              <div>
-                <p className="max-w-2xl text-lg md:text-xl">{site.profile.shortBio}</p>
-                <Link to="/about" className="link mt-5 inline-block font-semibold">
-                  Read my full story
-                </Link>
-              </div>
-            </div>
-          </section>
-        ) : null;
-      case "projects":
-        return d?.projects.length ? (
-          <section key={key} className="wrap py-16 md:py-20">
-            <SectionTitle
-              title={title ?? "Featured projects"}
-              action={
-                <Link to="/projects" className="btn btn-outline btn-sm">
-                  All projects
-                </Link>
-              }
-            />
-            <div className="grid gap-6 md:grid-cols-2">
-              {d.projects.map((p, i) => {
-                const wide = i === 0 && d.projects.length % 2 === 1;
-                return (
-                  <div key={p.id} className={wide ? "md:col-span-2" : ""}>
-                    <ProjectCard p={p} large={wide || i < 2} />
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        ) : null;
-      case "experience":
-        return d?.experience.length ? (
-          <section key={key} className="bg-surface py-16 md:py-20">
-            <div className="wrap">
-              <SectionTitle
-                title={title ?? "Experience highlights"}
-                action={
-                  <Link to="/experience" className="btn btn-outline btn-sm">
-                    Full experience
-                  </Link>
-                }
-              />
-              <Timeline items={d.experience} compact />
-            </div>
-          </section>
-        ) : null;
-      case "skills":
-        return d?.skillCategories.length ? (
-          <section key={key} className="wrap py-16 md:py-20">
-            <SectionTitle
-              title={title ?? "Skills & technologies"}
-              action={
-                <Link to="/skills" className="btn btn-outline btn-sm">
-                  All skills
-                </Link>
-              }
-            />
-            <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-              {d.skillCategories.map((c) => (
-                <div key={c.id}>
-                  <h3 className="flex items-center gap-2 text-base font-bold">
-                    <Icon name={c.icon} className="size-5 text-brand-ink" /> {c.name}
-                  </h3>
-                  <p className="mt-2 text-muted">{c.skills.map((s) => s.name).join(", ")}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null;
-      case "education":
-        return d?.education.length ? (
-          <section key={key} className="wrap py-12">
-            <SectionTitle
-              title={title ?? "Education"}
-              action={
-                <Link to="/education" className="btn btn-outline btn-sm">
-                  Education details
-                </Link>
-              }
-            />
-            <ul className="grid gap-5 md:grid-cols-2">
-              {d.education.map((e) => (
-                <li key={e.id} className="rounded-2xl border border-line p-6">
-                  <p className="text-sm text-muted">{e.isCurrent ? "In progress" : fmtRange(e.startDate, e.endDate)}</p>
-                  <h3 className="mt-1 text-lg font-bold">{e.qualification}</h3>
-                  <p className="text-brand-ink">{e.institution}</p>
-                  {e.specialization && <p className="mt-1 text-sm text-muted">Specialisation: {e.specialization}</p>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null;
-      case "certificates":
-        return d?.certificates.length ? (
-          <section key={key} className="wrap py-16">
-            <SectionTitle
-              title={title ?? "Certifications"}
-              action={
-                <Link to="/certifications" className="btn btn-outline btn-sm">
-                  All certifications
-                </Link>
-              }
-            />
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {d.certificates.map((c) => (
-                <CertificateCard key={c.id} c={c} />
-              ))}
-            </div>
-          </section>
-        ) : null;
-      case "events":
-        return d?.events.length ? (
-          <section key={key} className="wrap py-16">
-            <SectionTitle
-              title={title ?? "Events & activities"}
-              action={
-                <Link to="/events" className="btn btn-outline btn-sm">
-                  All events
-                </Link>
-              }
-            />
-            <div className="grid gap-5 lg:grid-cols-2">
-              {d.events.map((e) => (
-                <EventCard key={e.id} e={e} />
-              ))}
-            </div>
-          </section>
-        ) : null;
-      case "blog":
-        return d?.posts.length ? (
-          <section key={key} className="wrap py-16">
-            <SectionTitle
-              title={title ?? "Latest insights"}
-              action={
-                <Link to="/blog" className="btn btn-outline btn-sm">
-                  All articles
-                </Link>
-              }
-            />
-            <div className="grid gap-8 md:grid-cols-3">
-              {d.posts.map((p) => (
-                <PostCard key={p.id} p={p} />
-              ))}
-            </div>
-          </section>
-        ) : null;
-      case "services":
-        return d?.services.length ? (
-          <section key={key} className="bg-surface py-16 md:py-20">
-            <div className="wrap">
-              <SectionTitle
-                title={title ?? "How I can help"}
-                action={
-                  <Link to="/services" className="btn btn-outline btn-sm">
-                    All services
-                  </Link>
-                }
-              />
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {d.services.map((s) => (
-                  <ServiceCard key={s.id} s={s} />
-                ))}
-              </div>
-            </div>
-          </section>
-        ) : null;
-      case "testimonials":
-        return d?.testimonials.length ? (
-          <section key={key} className="wrap py-16">
-            <h2 className="mb-8 text-2xl font-extrabold md:text-3xl">{title ?? "What people say"}</h2>
-            <div className="grid gap-6 md:grid-cols-2">
-              {d.testimonials.map((t) => (
-                <figure key={t.id} className="rounded-2xl border border-line p-6">
-                  <blockquote className="text-lg">“{t.quote}”</blockquote>
-                  <figcaption className="mt-4 flex items-center gap-3">
-                    {t.avatarUrl && <img src={t.avatarUrl} alt="" className="size-10 rounded-full object-cover" />}
-                    <span>
-                      <span className="block font-semibold">{t.name}</span>
-                      <span className="text-sm text-muted">{[t.role, t.organization].filter(Boolean).join(", ")}</span>
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
-        ) : null;
-      case "cta":
-        return (
-          <section key={key} className="wrap py-16">
-            <div className="relative overflow-hidden rounded-3xl bg-navy px-6 py-12 text-white md:px-12 md:py-16">
-              <div className="absolute -right-6 -top-6 grid grid-cols-4 gap-2 opacity-70" aria-hidden="true">
-                {Array.from({ length: 12 }).map((_, i) => (
-                  <span
-                    key={i}
-                    className={`size-4 rounded-[3px] ${i % 5 === 0 ? "bg-accent" : "bg-brand"}`}
-                    style={{ opacity: 0.3 + ((i * 37) % 70) / 100 }}
-                  />
-                ))}
-              </div>
-              <h2 className="max-w-2xl text-2xl font-extrabold !text-white md:text-4xl">{title ?? "Let's build something useful"}</h2>
-              <p className="mt-4 max-w-xl text-lg text-[#c4d4e3]">
-                {site?.availability?.message ?? "Tell me about your role, project or idea."}
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link to="/hire" className="btn btn-accent">
-                  Work with me
-                </Link>
-                <Link to="/contact" className="btn border-[1.5px] border-white/30 text-white hover:border-white">
-                  Send a message
-                </Link>
-              </div>
-            </div>
-          </section>
-        );
-    }
-  };
+  const { data: site, isPending: sitePending } = useSite();
+  const profile = site?.profile;
+  const homepage = site?.homepage;
+  const name = profile?.fullName ?? "Aweis Ahmed Sabrie";
+  const { data: home } = usePublic<HomeData>(["home"], "/home");
+  const projects =
+    homepage?.sections?.find((section) => section.key === "projects")?.enabled === false ? [] : (home?.projects.slice(0, 3) ?? []);
 
   return (
     <>
-      <Hero />
-      {home.isLoading && (
-        <div className="wrap">
-          <Spinner />
+      <section className="portfolio-hero border-b border-line">
+        <div className="wrap grid items-center gap-9 py-12 sm:py-16 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16 lg:py-24">
+          <div className="home-intro-copy min-w-0">
+            <div aria-hidden="true" className="mb-6 h-1 w-12 rounded-full bg-accent" />
+            <h1 className="display max-w-[14ch] text-[clamp(2.65rem,6vw,5.4rem)] leading-[0.98] !text-white [overflow-wrap:anywhere]">
+              {name}
+            </h1>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#d6e6f5] sm:text-xl">{HEADLINE}</p>
+            {homepage?.description && <p className="mt-4 max-w-lg text-[#c2d7e9]">{homepage.description}</p>}
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <SmartLink href={homepage?.primaryCta.href ?? "/projects"} className="btn btn-primary group">
+                {homepage?.primaryCta.label ?? "View projects"}
+                <ArrowRight
+                  className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-focus-visible:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </SmartLink>
+              <SmartLink
+                href={homepage?.secondaryCta.href ?? "/contact"}
+                className="btn group border border-white/35 text-white hover:border-white"
+              >
+                <Mail
+                  className="size-4 motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+                {homepage?.secondaryCta.label ?? "Contact"}
+              </SmartLink>
+              {homepage?.showCvButton !== false && site?.cv && (
+                <a href="/api/public/cv" className="btn group text-white hover:bg-white/10">
+                  <Download
+                    className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-y-0.5 motion-safe:group-focus-visible:translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                  Download CV
+                </a>
+              )}
+            </div>
+          </div>
+          {!sitePending && <ProfileMotion photoUrl={profile?.photoUrl} name={name} />}
         </div>
+      </section>
+      {projects.length > 0 && (
+        <section id="selected-work" aria-labelledby="selected-work-title" className="wrap scroll-mt-24 py-12 md:py-18">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="selected-work-title" className="display text-3xl sm:text-4xl">
+              Selected work
+            </h2>
+            <Link to="/projects" className="link inline-flex items-center gap-2 font-semibold">
+              All projects <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="mt-6 grid gap-4 lg:grid-cols-3">
+            {projects.map((project) => (
+              <article
+                key={project.id}
+                className="portfolio-project group relative flex min-w-0 flex-col rounded-2xl border border-line bg-surface p-6"
+              >
+                {project.coverImage && (
+                  <img src={project.coverImage} alt="" loading="lazy" className="mb-5 aspect-video w-full rounded-lg object-cover" />
+                )}
+                <div className="flex items-start justify-between gap-3 text-brand-ink">
+                  <p className="text-sm font-semibold">{project.category}</p>
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="size-5 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-within:-translate-y-0.5"
+                  />
+                </div>
+                <h3 className="mt-3 text-xl font-bold">
+                  <Link
+                    to={`/projects/${project.slug}`}
+                    className="after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-brand-ink"
+                  >
+                    {project.title}
+                  </Link>
+                </h3>
+                <p className="mt-2 text-muted">{project.summary}</p>
+                {project.isConfidential && (
+                  <p className="mt-auto flex items-center gap-1.5 pt-4 text-sm text-muted">
+                    <Lock className="size-4" aria-hidden="true" /> Confidential
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
+        </section>
       )}
-      {home.isError && (
-        <div className="wrap py-10">
-          <ErrorState onRetry={() => home.refetch()} />
+      <section aria-labelledby="home-contact-title" className="border-y border-line bg-surface">
+        <div className="wrap flex flex-wrap items-center justify-between gap-5 py-10 md:py-14">
+          <h2 id="home-contact-title" className="display text-2xl sm:text-3xl">
+            Let’s work together
+          </h2>
+          <Link to="/contact" className="btn btn-primary">
+            Get in touch <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
         </div>
-      )}
-      {sections.map((s) => render(s.key, s.title))}
+      </section>
     </>
   );
 }

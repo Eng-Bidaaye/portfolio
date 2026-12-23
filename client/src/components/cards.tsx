@@ -21,7 +21,9 @@ import { Icon } from "./ui";
 export function ProjectCard({ p, large = false }: { p: Project; large?: boolean }) {
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-bg transition-colors hover:border-brand">
-      <div className={`overflow-hidden ${large ? "aspect-[16/8]" : "aspect-[16/9]"}`}>
+      <div
+        className={`overflow-hidden ${p.coverImage ? (large ? "aspect-[16/8]" : "aspect-[16/9]") : large ? "aspect-[16/5]" : "aspect-[16/6]"}`}
+      >
         {p.coverImage ? (
           <img
             src={p.coverImage}

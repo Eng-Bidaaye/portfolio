@@ -44,27 +44,30 @@ export function CertificationsPage() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
-        <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-          <button
-            className={`chip !py-1.5 ${!category ? "!border-brand !bg-brand !text-white" : ""}`}
-            onClick={() => setCat("")}
-            aria-pressed={!category}
-          >
-            All
-          </button>
-          {q.data?.categories
-            .filter((c) => c.count > 0)
-            .map((c) => (
-              <button
-                key={c.slug}
-                className={`chip !py-1.5 ${category === c.slug ? "!border-brand !bg-brand !text-white" : ""}`}
-                onClick={() => setCat(c.slug)}
-                aria-pressed={category === c.slug}
-              >
-                {c.name} <span className="opacity-70">{c.count}</span>
-              </button>
-            ))}
-        </div>
+        {/* A lone "All" chip is noise; show filters once there are categories to filter by. */}
+        {q.data?.categories.some((c) => c.count > 0) && (
+          <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+            <button
+              className={`chip !py-1.5 ${!category ? "!border-brand !bg-brand !text-white" : ""}`}
+              onClick={() => setCat("")}
+              aria-pressed={!category}
+            >
+              All
+            </button>
+            {q.data?.categories
+              .filter((c) => c.count > 0)
+              .map((c) => (
+                <button
+                  key={c.slug}
+                  className={`chip !py-1.5 ${category === c.slug ? "!border-brand !bg-brand !text-white" : ""}`}
+                  onClick={() => setCat(c.slug)}
+                  aria-pressed={category === c.slug}
+                >
+                  {c.name} <span className="opacity-70">{c.count}</span>
+                </button>
+              ))}
+          </div>
+        )}
         <div className="mt-8" aria-live="polite">
           {q.isLoading && <Spinner />}
           {q.isError && <ErrorState onRetry={() => q.refetch()} />}

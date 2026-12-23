@@ -1,8 +1,7 @@
-import { Award, CalendarDays, FileText, Presentation, Search, User, Users } from "lucide-react";
-import { useState } from "react";
+import { Award, Building2, CalendarDays, FileText, MapPin, Presentation, Search, User, type LucideIcon } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { EventCard, PostCard } from "../../components/cards";
-import { PixelCover } from "../../components/HeroVisual";
 import { Empty, ErrorState, Markdown, PageHeader, Spinner } from "../../components/ui";
 import { ApiError } from "../../lib/api";
 import { fmtDate } from "../../lib/format";
@@ -51,6 +50,17 @@ export function EventsPage() {
   );
 }
 
+/** One "label: value" row. dt and dd stay direct children of the group so the list is valid HTML. */
+function Meta({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[1.25rem_1fr] content-start gap-x-2">
+      <Icon className="mt-0.5 size-5 text-brand-ink" aria-hidden="true" />
+      <dt className="text-muted">{label}</dt>
+      <dd className="col-start-2 font-medium">{children}</dd>
+    </div>
+  );
+}
+
 export function EventDetailPage() {
   const { slug = "" } = useParams();
   const q = usePublic<{ event: EventItem; projects: { slug: string; title: string; category: string }[] }>(
@@ -91,60 +101,36 @@ export function EventDetailPage() {
             / {e.category}
           </nav>
           <h1 className="display mt-3 max-w-4xl text-3xl md:text-5xl">{e.title}</h1>
-          <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="mt-6 grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
             {e.date && (
-              <div className="flex gap-2">
-                <CalendarDays className="size-5 text-brand-ink" aria-hidden="true" />
-                <div>
-                  <dt className="text-muted">Date</dt>
-                  <dd className="font-medium">
-                    {fmtDate(e.date)}
-                    {e.endDate && ` – ${fmtDate(e.endDate)}`}
-                  </dd>
-                </div>
-              </div>
+              <Meta icon={CalendarDays} label="Date">
+                {fmtDate(e.date)}
+                {e.endDate && ` – ${fmtDate(e.endDate)}`}
+              </Meta>
             )}
             {e.location && (
-              <div className="flex gap-2">
-                <Users className="size-5 text-brand-ink" aria-hidden="true" />
-                <div>
-                  <dt className="text-muted">Location</dt>
-                  <dd className="font-medium">{e.location}</dd>
-                </div>
-              </div>
+              <Meta icon={MapPin} label="Location">
+                {e.location}
+              </Meta>
             )}
             {e.organizer && (
-              <div className="flex gap-2">
-                <Users className="size-5 text-brand-ink" aria-hidden="true" />
-                <div>
-                  <dt className="text-muted">Organiser</dt>
-                  <dd className="font-medium">{e.organizer}</dd>
-                </div>
-              </div>
+              <Meta icon={Building2} label="Organiser">
+                {e.organizer}
+              </Meta>
             )}
             {e.role && (
-              <div className="flex gap-2">
-                <User className="size-5 text-brand-ink" aria-hidden="true" />
-                <div>
-                  <dt className="text-muted">My role</dt>
-                  <dd className="font-medium">{e.role}</dd>
-                </div>
-              </div>
+              <Meta icon={User} label="My role">
+                {e.role}
+              </Meta>
             )}
           </dl>
         </div>
       </header>
       <div className="wrap py-10">
-        {e.images[0] ? (
-          <img src={e.images[0]} alt="" className="aspect-[16/8] w-full rounded-2xl object-cover" />
-        ) : (
-          <div className="aspect-[16/6] overflow-hidden rounded-2xl">
-            <PixelCover seed={e.slug} />
-          </div>
-        )}
-        <div className="mt-10 grid gap-12 lg:grid-cols-[2fr_1fr]">
+        {e.images[0] && <img src={e.images[0]} alt="" className="mb-10 aspect-[16/8] w-full rounded-2xl object-cover" />}
+        <div className="grid gap-12 lg:grid-cols-[2fr_1fr]">
           <Markdown source={e.description} />
-          <aside className="space-y-8">
+          <div className="space-y-8">
             {files.length > 0 && (
               <div>
                 <h2 className="text-lg font-bold">Files</h2>
@@ -173,7 +159,7 @@ export function EventDetailPage() {
                 </ul>
               </div>
             )}
-          </aside>
+          </div>
         </div>
         {e.images.length > 1 && (
           <section className="mt-12">

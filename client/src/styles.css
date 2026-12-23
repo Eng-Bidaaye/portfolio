@@ -7,6 +7,214 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+.portfolio-hero {
+  background-color: #102a43;
+  background-image:
+    radial-gradient(ellipse at 85% 25%, #0072b066, transparent 57%), linear-gradient(#ffffff0b 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff0b 1px, transparent 1px);
+  background-size:
+    auto,
+    3rem 3rem,
+    3rem 3rem;
+}
+
+.profile-orbit-highlight {
+  stroke-dasharray: 0.22 0.78;
+  transform-origin: center;
+  transform: rotate(-68deg);
+}
+
+.profile-orbit-runner,
+.profile-orbit-pulse,
+.profile-orbit-wordmark {
+  opacity: 0;
+}
+
+.portfolio-page-header {
+  background-image: radial-gradient(ellipse at top right, #0072b01a, transparent 65%);
+}
+
+.portfolio-project:focus-within,
+.portfolio-project:hover {
+  border-color: var(--brand-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-intro-copy {
+    animation: home-intro 550ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
+  }
+
+  .profile-orbit {
+    stroke-dasharray: 1;
+    animation: profile-orbit-draw 2000ms cubic-bezier(0.2, 0.65, 0.3, 1) both;
+  }
+
+  .profile-orbit-highlight {
+    animation: profile-highlight-sweep 3100ms cubic-bezier(0.3, 0.1, 0.2, 1) 850ms both;
+  }
+
+  .profile-orbit-pulse {
+    transform-origin: center;
+    animation: profile-ring-pulse 1450ms ease-out 2690ms both;
+  }
+
+  .profile-orbit-nodes {
+    animation: node-reveal 1100ms ease 1150ms both;
+  }
+
+  .profile-orbit-photo {
+    animation: portrait-intro 1400ms cubic-bezier(0.2, 0.65, 0.3, 1) 1450ms both;
+  }
+
+  .profile-orbit-wordmark {
+    animation: profile-wordmark-pass 2800ms ease-in-out 3200ms both;
+  }
+
+  .profile-orbit-runner {
+    animation: profile-runner-pass 2750ms cubic-bezier(0.32, 0.06, 0.6, 1) 160ms both;
+  }
+
+  .profile-runner-limb {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: profile-runner-stride 420ms ease-in-out 7 alternate both;
+  }
+
+  .profile-runner-limb-front {
+    animation-direction: alternate-reverse;
+  }
+
+  .portfolio-project {
+    transition:
+      transform 220ms ease,
+      border-color 220ms ease;
+  }
+
+  .portfolio-project:hover,
+  .portfolio-project:focus-within {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes profile-highlight-sweep {
+  0% {
+    opacity: 0;
+    transform: rotate(-428deg);
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-68deg);
+  }
+}
+
+@keyframes profile-ring-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  22% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes profile-wordmark-pass {
+  0% {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  28%,
+  67% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes profile-runner-pass {
+  0% {
+    opacity: 0;
+    transform: translate(18px, 124px) rotate(8deg);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(42px, 177px) rotate(13deg);
+  }
+  37% {
+    transform: translate(79px, 221px) rotate(10deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(139px, 249px) rotate(0deg);
+  }
+  83% {
+    opacity: 0.85;
+    transform: translate(202px, 249px) rotate(-7deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(248px, 224px) rotate(-12deg);
+  }
+}
+
+@keyframes profile-runner-stride {
+  from {
+    transform: rotate(-24deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes profile-orbit-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes node-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes portrait-intro {
+  from {
+    opacity: 0;
+    transform: scale(0.91);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes home-intro {
+  from {
+    opacity: 0.4;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* ───────── BIDAAYE design tokens ─────────
    Blue leads, orange is a selective accent, navy carries dark mode. */
 :root {

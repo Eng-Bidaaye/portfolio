@@ -1,4 +1,4 @@
-import { Download, Menu, Moon, Sun, X } from "lucide-react";
+import { ChevronDown, Download, Menu, Moon, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
@@ -13,6 +13,19 @@ const FALLBACK_NAV = [
   ["Projects", "/projects"],
   ["Contact", "/contact"],
 ];
+
+const PRIMARY_LINKS = ["/", "/about", "/projects", "/services", "/contact"];
+
+function closeMoreOnEscape(details: HTMLDetailsElement | null) {
+  if (!details) return;
+  const close = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || !details.open) return;
+    details.open = false;
+    details.querySelector("summary")?.focus();
+  };
+  details.addEventListener("keydown", close);
+  return () => details.removeEventListener("keydown", close);
+}
 
 function ThemeToggle() {
   const { dark, toggle } = useTheme();
@@ -86,9 +99,25 @@ export function Header() {
   const open = openOn === pathname;
   const setOpen = (next: boolean) => setOpenOn(next ? pathname : null);
 
-  const items = data?.nav.header.length ? data.nav.header.map((n) => [n.label, n.href]) : FALLBACK_NAV;
+  const hasCv = !!data?.cv;
+  const items = (data?.nav.header.length ? data.nav.header.map((n) => [n.label, n.href]) : FALLBACK_NAV).filter(
+    ([, href]) => href !== "/api/public/cv" || hasCv,
+  );
+  const primary = PRIMARY_LINKS.flatMap((path) => items.filter(([, href]) => href === path));
+  const secondary = items.filter(([, href]) => !PRIMARY_LINKS.includes(href));
   const navCls = ({ isActive }: { isActive: boolean }) =>
     `rounded-md px-2.5 py-1.5 text-[0.92rem] font-medium transition-colors ${isActive ? "text-brand-ink" : "text-ink hover:text-brand-ink"}`;
+
+  const navItem = ([label, href]: string[]) =>
+    href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/api") ? (
+      <NavLink key={href} to={href} end={href === "/"} className={navCls}>
+        {label}
+      </NavLink>
+    ) : (
+      <SmartLink key={href} href={href} className="rounded-md px-2.5 py-1.5 text-[0.92rem] font-medium hover:text-brand-ink">
+        {label}
+      </SmartLink>
+    );
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur supports-[backdrop-filter]:bg-bg/75">
@@ -100,16 +129,16 @@ export function Header() {
           <Logo className="h-6 w-auto md:h-7" />
         </SmartLink>
         <nav aria-label="Main" className="ml-auto hidden items-center xl:flex">
-          {items.map(([label, href]) =>
-            href.startsWith("/") && !href.startsWith("/api") ? (
-              <NavLink key={href} to={href} end={href === "/"} className={navCls}>
-                {label}
-              </NavLink>
-            ) : (
-              <SmartLink key={href} href={href} className="px-2.5 py-1.5 text-[0.92rem] font-medium hover:text-brand-ink">
-                {label}
-              </SmartLink>
-            ),
+          {primary.map(navItem)}
+          {secondary.length > 0 && (
+            <details key={pathname} className="relative" ref={closeMoreOnEscape}>
+              <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-1.5 text-[0.92rem] font-medium hover:text-brand-ink [&::-webkit-details-marker]:hidden">
+                More <ChevronDown className="size-3.5" aria-hidden="true" />
+              </summary>
+              <div className="absolute right-0 top-full mt-2 grid min-w-44 gap-0.5 rounded-lg border border-line bg-bg p-2 shadow-lg">
+                {secondary.map(navItem)}
+              </div>
+            </details>
           )}
         </nav>
         <div className="ml-auto flex items-center gap-1 xl:ml-2">
@@ -129,17 +158,17 @@ export function Header() {
         </div>
       </div>
 
-      {open && <MobileMenu items={items} hasCv={!!data?.cv} onClose={() => setOpen(false)} />}
+      {open && <MobileMenu items={[...primary, ...secondary]} hasCv={hasCv} onClose={() => setOpen(false)} />}
     </header>
   );
 }
 
-function Footer() {
+function Footer({ flush = false }: { flush?: boolean }) {
   const { data } = useSite();
   const p = data?.profile;
   const year = new Date().getFullYear();
   return (
-    <footer className="mt-24 bg-navy text-white" style={{ ["--logo-accent" as string]: "#F4811F" }}>
+    <footer className={`${flush ? "" : "mt-16"} bg-navy text-white`} style={{ ["--logo-accent" as string]: "#F4811F" }}>
       <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Logo className="h-7 w-auto text-white" />
@@ -227,7 +256,7 @@ export function PublicLayout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
-      <Footer />
+      <Footer flush={pathname === "/"} />
     </div>
   );
 }
